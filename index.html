@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#b45309" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Guruji Tour" />
+  <title>Guruji Tour Timeline</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --stay-accent: #b45309;
+      --stay-bg: #fffbeb;
+      --stay-border: #fde68a;
+      --journey-accent: #1d4ed8;
+      --journey-bg: #eff6ff;
+      --journey-border: #bfdbfe;
+      --today-accent: #047857;
+      --today-bg: #ecfdf5;
+      --today-border: #a7f3d0;
+      --line: #d6d3d1;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    /* Sticky Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.01em;
+    }
+
+    .status-line {
+      margin-top: 2px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-dot.offline {
+      background: #f59e0b;
+    }
+
+    .btn-update {
+      appearance: none;
+      border: 1px solid var(--stay-accent);
+      background: var(--stay-accent);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(180, 83, 9, 0.2);
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-update:active {
+      transform: scale(0.97);
+    }
+
+    .btn-update:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn-update.loading .spinner {
+      display: inline-block;
+    }
+
+    .btn-update.loading .btn-icon {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Month Filter Pills */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0 2px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pill.active {
+      background: #1f2937;
+      color: #ffffff;
+      border-color: #1f2937;
+    }
+
+    .pill.today-pill {
+      border-color: var(--today-border);
+      background: var(--today-bg);
+      color: var(--today-accent);
+    }
+
+    /* Toast / Feedback Banner */
+    .toast-wrap {
+      max-width: 680px;
+      margin: 10px auto 0;
+      padding: 0 16px;
+    }
+
+    .toast {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .toast.success {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .toast.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .toast.info {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 16px 24px;
+    }
+
+    .month-heading {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 22px 0 12px 26px;
+    }
+
+    .month-heading:first-child {
+      margin-top: 6px;
+    }
+
+    /* Vertical Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background: var(--line);
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      left: -23px;
+      top: 18px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--stay-accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--stay-accent);
+    }
+
+    .card.journey::before {
+      background: var(--journey-accent);
+      box-shadow: 0 0 0 1px var(--journey-accent);
+    }
+
+    .card.is-today {
+      border-color: var(--today-accent);
+      box-shadow: 0 0 0 1px var(--today-accent), var(--shadow);
+    }
+
+    .card.is-today::before {
+      background: var(--today-accent);
+      box-shadow: 0 0 0 3px var(--today-bg), 0 0 0 4px var(--today-accent);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .date-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #374151;
+      background: #f3f4f6;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .badges-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .type-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .type-badge.stay {
+      background: var(--stay-bg);
+      color: var(--stay-accent);
+      border: 1px solid var(--stay-border);
+    }
+
+    .type-badge.journey {
+      background: var(--journey-bg);
+      color: var(--journey-accent);
+      border: 1px solid var(--journey-border);
+    }
+
+    .today-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--today-bg);
+      color: var(--today-accent);
+      border: 1px solid var(--today-border);
+    }
+
+    .card-title {
+      margin: 2px 0 8px;
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.35;
+    }
+
+    /* Train Box */
+    .train-box {
+      background: var(--journey-bg);
+      border: 1px solid var(--journey-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0 10px;
+      font-size: 0.85rem;
+    }
+
+    .train-name {
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+
+    .train-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      color: #1e40af;
+      font-size: 0.82rem;
+    }
+
+    .train-time {
+      font-weight: 600;
+      color: #111827;
+      margin-top: 4px;
+      font-size: 0.83rem;
+    }
+
+    /* Bulleted Event List */
+    .events-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      color: #374151;
+      font-size: 0.9rem;
+    }
+
+    .events-list li {
+      margin-bottom: 5px;
+    }
+
+    .events-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .footer-note {
+      max-width: 680px;
+      margin: 12px auto 0;
+      padding: 0 20px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="title-group">
+          <h1>Guruji Tour Programme</h1>
+          <div class="status-line">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="statusText">Loading schedule...</span>
+          </div>
+        </div>
+        <button id="updateBtn" class="btn-update" type="button" aria-label="Update Schedule">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-icon" aria-hidden="true">↻</span>
+          <span id="updateBtnLabel">Update Schedule</span>
+        </button>
+      </div>
+      <nav id="filterBar" class="filter-bar" aria-label="Filter by month"></nav>
+    </div>
+  </header>
+
+  <div class="toast-wrap">
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <main id="app" class="container"></main>
+
+  <footer class="footer-note">
+    Works offline after loading. Tap <strong>↻ Update Schedule</strong> anytime when connected to fetch the latest changes.
+  </footer>
+
+  <script>
+    (function () {
+      const SHEET_ID = "1xxifPkIqztdVrXeTnNHXW6bMeJWYMOi6Px139WNif_o";
+      const SHEET_TAB = "Schedule";
+      const STORAGE_KEY_DATA = "guruji_tour_schedule_v2";
+      const STORAGE_KEY_TIME = "guruji_tour_updated_at_v2";
+
+      // Built-in offline fallback (21 entries: Dec 2026 - Mar 2027)
+      const DEFAULT_SCHEDULE = [
+        {
+          startDate: "2026-12-17", endDate: "2026-12-22", month: "Dec 2026", type: "Stay",
+          location: "Parvathipuram Ashram", train: "", route: "", timing: "",
+          events: "Stay to look after inauguration of 100 ft high Sai Koti Maha Sthupa | Note: Veda Praveena, Audit & Teaching Staff classes shifted to Shirdi Ashram in Feb 2027 | 20 Dec: Preliminary Written & Moukhik Exam for Sri Shiridi Sai Thathwa Parishodhak 2027 (Ph.D. equivalent) on Repuru Satsang Gnana Yagnam-19; research topics given to qualifiers"
+        },
+        {
+          startDate: "2026-12-23", endDate: "2026-12-23", month: "Dec 2026", type: "Journey",
+          location: "Parvathipuram → Vizianagaram", train: "20829 Visakhapatnam Vande Bharat Exp",
+          route: "Parvathipuram (PVP) → Vizianagaram (VZM)", timing: "11:32 AM → 12:30 PM (58m)",
+          events: "Road from Parvathipuram Ashram to station; short stay at Vizianagaram"
+        },
+        {
+          startDate: "2026-12-23", endDate: "2026-12-24", month: "Dec 2026", type: "Journey",
+          location: "Vizianagaram → Charlapalli (Hyderabad)", train: "07038 Charlapalli Special Fare",
+          route: "Vizianagaram (VZM) → Charlapalli (CHZ)", timing: "03:35 PM → 08:30 AM +1d (16h 55m)",
+          events: "Overnight train journey to Charlapalli"
+        },
+        {
+          startDate: "2026-12-24", endDate: "2026-12-25", month: "Dec 2026", type: "Stay",
+          location: "Sai Grand Convention Hall, Hyderabad", train: "", route: "", timing: "",
+          events: "24 Dec: Reach Charlapalli and travel by road to Sai Grand Convention Hall, Nagaram Main Road, Keesara Mandal, Medchal-Malkajgiri Dist & stay | 25 Dec 10:00 AM: Guruji's Satsang (Gnana Yagnam - 22) with Live Broadcast"
+        },
+        {
+          startDate: "2026-12-25", endDate: "2026-12-26", month: "Dec 2026", type: "Journey",
+          location: "Charlapalli → Vizianagaram", train: "07027 Brahmapur Special Fare Spl",
+          route: "Charlapalli (CHZ) → Vizianagaram (VZM)", timing: "03:00 PM → 06:00 AM +1d (15h 00m)",
+          events: "Afternoon departure from Charlapalli; short stay at Vizianagaram upon arrival"
+        },
+        {
+          startDate: "2026-12-26", endDate: "2026-12-26", month: "Dec 2026", type: "Journey",
+          location: "Vizianagaram → Parvathipuram Town", train: "12807 Samata Exp",
+          route: "Vizianagaram (VZM) → Parvathipuram Town (PVPT)", timing: "10:20 AM → 11:38 AM (1h 18m)",
+          events: "Return journey to Parvathipuram Ashram"
+        },
+        {
+          startDate: "2026-12-27", endDate: "2026-12-31", month: "Dec 2026", type: "Stay",
+          location: "Parvathipuram Ashram", train: "", route: "", timing: "",
+          events: "Stay to look after inauguration of 100 ft high Sai Koti Maha Sthupa | 30 Dec 09:30 AM onwards: Ph.D. Equivalent Degrees awarded (Sri Shiridi Sai Tathwa Parishodak 2026) followed by Cadre Deeksha | 31 Dec 02:00 PM: Guruji's Satsang (Gnana Yagnam - 23) with Live Broadcast"
+        },
+        {
+          startDate: "2027-01-01", endDate: "2027-01-01", month: "Jan 2027", type: "Journey",
+          location: "Parvathipuram Town → Samalkot", train: "13351 Alappuzha Exp",
+          route: "Parvathipuram Town (PVPT) → Samalkot (SLO)", timing: "05:20 AM → 11:04 AM (5h 44m)",
+          events: "Reach Samalkot in afternoon and travel by road to Ammula Virat Sai Ashram & stay"
+        },
+        {
+          startDate: "2027-01-02", endDate: "2027-01-03", month: "Jan 2027", type: "Journey",
+          location: "Kakinada Town → Shirdi", train: "17206 Sainagar Shirdi Exp",
+          route: "Kakinada Town (CCT) → Sainagar Shirdi (SNSI)", timing: "05:15 AM → 09:10 AM +1d (27h 55m)",
+          events: "Road from Ashram to Kakinada Town to catch train to Shirdi"
+        },
+        {
+          startDate: "2027-01-03", endDate: "2027-01-21", month: "Jan 2027", type: "Stay",
+          location: "Shirdi Ashram (Trimasika Sadhana)", train: "", route: "", timing: "",
+          events: "Three Months Sadhana (Trimasika Sadhana - Jan 2027) | District Incharges Accounts Verification (reach 1 day prior, leave evening next day): | 08 Jan: Visakhapatnam, East Godavari & Nalgonda (Old Dists) | 09 Jan: West Godavari & Krishna (Old Dists) | 10 Jan: Guntur, Prakasam (Old Dists) & Karnataka | 11 Jan: Vizianagaram, Kadapa, Ananthapur (Old Dists) & Chennai | 12 Jan: Chittoor, Nellore, Khammam, Warangal (Old Dists) & Hyderabad | 13 Jan: Srikakulam & Kurnool (Old Dists) | 15–16 Jan: Mantra Practice for all Sai Purohits (Gents & Ladies, Old & New; reach 14 Jan, leave 17 Jan)"
+        },
+        {
+          startDate: "2027-01-22", endDate: "2027-01-23", month: "Jan 2027", type: "Journey",
+          location: "Shirdi → Visakhapatnam → Ponduru", train: "18504 SNSI VSKP Weekly Exp",
+          route: "Sainagar Shirdi (SNSI) → Visakhapatnam (VSKP)", timing: "07:35 PM → 09:50 PM +1d (26h 15m)",
+          events: "23 Jan Night: Reach Visakhapatnam and travel by road to Ponduru Sai Venkati Ashram & stay"
+        },
+        {
+          startDate: "2027-01-24", endDate: "2027-01-24", month: "Jan 2027", type: "Stay",
+          location: "Ponduru Sai Venkati Ashram", train: "", route: "", timing: "",
+          events: "24 Jan 10:00 AM: Guruji's Satsang (Gnana Yagnam - 24) on Silver Jubilee (25th Anniversary) of Sai Venkati 100 ft Sai Koti Maha Sthupam (Live Broadcast)"
+        },
+        {
+          startDate: "2027-01-24", endDate: "2027-01-24", month: "Jan 2027", type: "Journey",
+          location: "Ponduru → Samalkot", train: "17015 Visakha Exp",
+          route: "Ponduru (PDU) → Samalkot (SLO)", timing: "01:50 PM → 06:48 PM (4h 58m)",
+          events: "After Satsang, train to Samalkot then road to Ammula Virat Sai Ashram & stay"
+        },
+        {
+          startDate: "2027-01-25", endDate: "2027-01-26", month: "Jan 2027", type: "Journey",
+          location: "Kakinada Town → Shirdi", train: "17206 Sainagar Shirdi Exp",
+          route: "Kakinada Town (CCT) → Sainagar Shirdi (SNSI)", timing: "05:15 AM → 09:10 AM +1d (27h 55m)",
+          events: "Road to Kakinada Town to catch train to Shirdi"
+        },
+        {
+          startDate: "2027-01-26", endDate: "2027-01-31", month: "Jan 2027", type: "Stay",
+          location: "Shirdi Ashram", train: "", route: "", timing: "",
+          events: "Reach Shirdi and stay at Shirdi Ashram"
+        },
+        {
+          startDate: "2027-02-01", endDate: "2027-02-28", month: "Feb 2027", type: "Stay",
+          location: "Shirdi Ashram (Trimasika Sadhana & Classes)", train: "", route: "", timing: "",
+          events: "Three Months Sadhana (Trimasika Sadhana - Feb 2027) | Rule: Participants must reach 1 day before & leave 1 day after schedule (same-day arrivals not allowed) | 20 Feb: Class to all District Incharges (Old & New) | 21 Feb: Bi-Monthly Exam on Sadhana Margalu 17 Part 6 (170 centres, Telugu) & 15 Part 2 Ch 1–2 (17 centres, Kannada) | 22 Feb: Review Class by Guruji to Inspection Team (bring all inspection material) | 23 Feb: Review Class by Guruji to Veda Praveena Passed Candidates (bring all 5 text books) | 24 Feb: Review Class by Guruji to Teaching Staff (bring all relevant notes)"
+        },
+        {
+          startDate: "2027-03-01", endDate: "2027-03-18", month: "Mar 2027", type: "Stay",
+          location: "Shirdi Ashram (Trimasika Sadhana)", train: "", route: "", timing: "",
+          events: "Three Months Sadhana (Trimasika Sadhana - Mar 2027) | 07 Mar: Jai Sadhguru-2027 Special Written Exam (selected exam centres) | 14 Mar: Moukhik Exam for Written Exam qualifiers (selected exam centres)"
+        },
+        {
+          startDate: "2027-03-19", endDate: "2027-03-20", month: "Mar 2027", type: "Journey",
+          location: "Shirdi → Vijayawada / Eluru → Jangareddygudem", train: "18504 SNSI VSKP Weekly Exp",
+          route: "Sainagar Shirdi (SNSI) → Vijayawada (BZA) / Eluru (EE)", timing: "07:35 PM → 02:55 PM / 03:53 PM +1d (19h 20m / 20h 18m)",
+          events: "20 Mar Evening: Reach Vijayawada/Eluru and travel by road to Jangareddygudem Sai Venkataratnam Ashram & stay"
+        },
+        {
+          startDate: "2027-03-21", endDate: "2027-03-21", month: "Mar 2027", type: "Stay",
+          location: "Jangareddygudem Sai Venkataratnam Ashram", train: "", route: "", timing: "",
+          events: "21 Mar 02:00 PM: Guruji's Satsang (Gnana Yagnam - 25) with Live Broadcast"
+        },
+        {
+          startDate: "2027-03-21", endDate: "2027-03-22", month: "Mar 2027", type: "Journey",
+          location: "Eluru → Visakhapatnam (Vidyapeeth)", train: "12728 Godavari SF Exp",
+          route: "Eluru (EE) → Visakhapatnam (VSKP)", timing: "11:25 PM → 05:55 AM +1d (6h 30m)",
+          events: "21 Mar Night: Road from Jangareddygudem Ashram to Eluru station | 22 Mar Morning: Reach Visakhapatnam & travel by road to Vidyapeeth Viswa Sai Ashram"
+        },
+        {
+          startDate: "2027-03-23", endDate: "2027-03-31", month: "Mar 2027", type: "Stay",
+          location: "Viswa Sai Ashram, Vidyapeeth", train: "", route: "", timing: "",
+          events: "Stay at Viswa Sai Ashram, Vidyapeeth"
+        }
+      ];
+
+      let scheduleData = [];
+      let selectedMonth = "ALL";
+      let toastTimer = null;
+
+      const appEl = document.getElementById("app");
+      const filterBarEl = document.getElementById("filterBar");
+      const statusTextEl = document.getElementById("statusText");
+      const statusDotEl = document.getElementById("statusDot");
+      const updateBtnEl = document.getElementById("updateBtn");
+      const updateBtnLabelEl = document.getElementById("updateBtnLabel");
+      const toastEl = document.getElementById("toast");
+
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "";
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        return `${days[dt.getDay()]}, ${String(d).padStart(2, "0")} ${months[m - 1]}`;
+      }
+
+      function formatDateRange(start, end) {
+        if (!start) return "";
+        if (!end || start === end) return formatDisplayDate(start);
+        return `${formatDisplayDate(start)} – ${formatDisplayDate(end)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(message, type = "info", duration = 4500) {
+        clearTimeout(toastTimer);
+        toastEl.textContent = message;
+        toastEl.className = `toast show ${type}`;
+        if (duration > 0) {
+          toastTimer = setTimeout(() => {
+            toastEl.className = "toast";
+          }, duration);
+        }
+      }
+
+      function updateStatusUI() {
+        const savedTime = localStorage.getItem(STORAGE_KEY_TIME);
+        const isOnline = navigator.onLine;
+        statusDotEl.className = isOnline ? "status-dot" : "status-dot offline";
+        if (savedTime) {
+          statusTextEl.textContent = `Synced: ${savedTime} • ${scheduleData.length} entries`;
+        } else {
+          statusTextEl.textContent = `Pre-loaded • ${scheduleData.length} entries`;
+        }
+      }
+
+      // Robust RFC-4180 CSV parser
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (char === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (char === '"') {
+              inQuotes = false;
+            } else {
+              field += char;
+            }
+          } else {
+            if (char === '"') {
+              inQuotes = true;
+            } else if (char === ",") {
+              row.push(field.trim());
+              field = "";
+            } else if (char === "\r" && next === "\n") {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = "";
+              i++;
+            } else if (char === "\n" || char === "\r") {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = "";
+            } else {
+              field += char;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      function normalizeDateCell(val) {
+        const s = (val || "").trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        // Fallback if Google Sheets exported Date(YYYY,M,D) or M/D/YYYY
+        const slash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (slash) {
+          return `${slash[3]}-${slash[1].padStart(2, "0")}-${slash[2].padStart(2, "0")}`;
+        }
+        return s;
+      }
+
+      function rowsToSchedule(rows) {
+        if (!rows || rows.length < 2) return [];
+        const header = rows[0].map(h => h.toLowerCase());
+        const hasStart = header[0] && header[0].includes("start");
+        if (!hasStart) return [];
+
+        const items = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || r.every(c => !c)) continue;
+          const startDate = normalizeDateCell(r[0]);
+          const endDate = normalizeDateCell(r[1]) || startDate;
+          const month = (r[2] || "").trim();
+          const typeRaw = (r[3] || "Stay").trim();
+          const type = typeRaw.toLowerCase() === "journey" ? "Journey" : "Stay";
+          const location = (r[4] || "").trim();
+          const train = (r[5] || "").trim();
+          const route = (r[6] || "").trim();
+          const timing = (r[7] || "").trim();
+          const events = (r[8] || "").trim();
+
+          if (!startDate && !location) continue;
+          items.push({ startDate, endDate, month, type, location, train, route, timing, events });
+        }
+        return items;
+      }
+
+      function renderFilters() {
+        const months = [];
+        scheduleData.forEach(item => {
+          if (item.month && !months.includes(item.month)) {
+            months.push(item.month);
+          }
+        });
+
+        if (selectedMonth !== "ALL" && !months.includes(selectedMonth)) {
+          selectedMonth = "ALL";
+        }
+
+        const todayISO = getTodayISO();
+        const hasTodayItem = scheduleData.some(
+          item => item.startDate && item.endDate && todayISO >= item.startDate && todayISO <= item.endDate
+        );
+
+        let html = `<button class="pill ${selectedMonth === "ALL" ? "active" : ""}" data-month="ALL" type="button">All (${scheduleData.length})</button>`;
+        if (hasTodayItem) {
+          html += `<button class="pill today-pill" data-action="jump-today" type="button">● Today</button>`;
+        }
+        months.forEach(m => {
+          html += `<button class="pill ${selectedMonth === m ? "active" : ""}" data-month="${escapeHtml(m)}" type="button">${escapeHtml(m)}</button>`;
+        });
+
+        filterBarEl.innerHTML = html;
+
+        filterBarEl.querySelectorAll(".pill[data-month]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            selectedMonth = btn.getAttribute("data-month");
+            renderFilters();
+            renderTimeline();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+
+        const jumpBtn = filterBarEl.querySelector('.pill[data-action="jump-today"]');
+        if (jumpBtn) {
+          jumpBtn.addEventListener("click", () => {
+            if (selectedMonth !== "ALL") {
+              selectedMonth = "ALL";
+              renderFilters();
+              renderTimeline();
+            }
+            const todayCard = document.querySelector(".card.is-today");
+            if (todayCard) {
+              const headerHeight = document.querySelector(".app-header").offsetHeight + 14;
+              const y = todayCard.getBoundingClientRect().top + window.scrollY - headerHeight;
+              window.scrollTo({ top: y, behavior: "smooth" });
+            }
+          });
+        }
+      }
+
+      function renderTimeline() {
+        const todayISO = getTodayISO();
+        const filtered = selectedMonth === "ALL"
+          ? scheduleData
+          : scheduleData.filter(item => item.month === selectedMonth);
+
+        if (!filtered.length) {
+          appEl.innerHTML = `<div class="empty-state">No schedule entries found for this filter.</div>`;
+          return;
+        }
+
+        let html = "";
+        let currentMonth = null;
+
+        filtered.forEach(item => {
+          if (item.month !== currentMonth) {
+            if (currentMonth !== null) html += `</div>`;
+            currentMonth = item.month;
+            html += `<div class="month-heading">${escapeHtml(currentMonth || "Schedule")}</div><div class="timeline">`;
+          }
+
+          const isJourney = item.type === "Journey";
+          const isToday = item.startDate && item.endDate && todayISO >= item.startDate && todayISO <= item.endDate;
+          const bullets = (item.events || "")
+            .split("|")
+            .map(s => s.trim())
+            .filter(Boolean);
+
+          html += `
+            <article class="card ${isJourney ? "journey" : "stay"} ${isToday ? "is-today" : ""}">
+              <div class="card-meta">
+                <span class="date-badge">${escapeHtml(formatDateRange(item.startDate, item.endDate))}</span>
+                <div class="badges-right">
+                  ${isToday ? `<span class="today-badge">Today</span>` : ""}
+                  <span class="type-badge ${isJourney ? "journey" : "stay"}">${isJourney ? "🚆 Journey" : "🏛 Stay"}</span>
+                </div>
+              </div>
+              <h2 class="card-title">${escapeHtml(item.location)}</h2>
+              ${isJourney && (item.train || item.route || item.timing) ? `
+                <div class="train-box">
+                  ${item.train ? `<div class="train-name">${escapeHtml(item.train)}</div>` : ""}
+                  ${item.route ? `<div class="train-row">${escapeHtml(item.route)}</div>` : ""}
+                  ${item.timing ? `<div class="train-time">🕒 ${escapeHtml(item.timing)}</div>` : ""}
+                </div>
+              ` : ""}
+              ${bullets.length ? `
+                <ul class="events-list">
+                  ${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}
+                </ul>
+              ` : ""}
+            </article>
+          `;
+        });
+
+        if (currentMonth !== null) html += `</div>`;
+        appEl.innerHTML = html;
+      }
+
+      async function syncFromSheet() {
+        if (!navigator.onLine) {
+          showToast("You appear to be offline. Showing saved schedule.", "info");
+          updateStatusUI();
+          return;
+        }
+
+        updateBtnEl.disabled = true;
+        updateBtnEl.classList.add("loading");
+        updateBtnLabelEl.textContent = "Updating...";
+
+        const csvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_TAB)}&_=${Date.now()}`;
+
+        try {
+          const response = await fetch(csvUrl, { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const text = await response.text();
+          const trimmed = text.trim();
+          if (trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html") || trimmed.includes("accounts.google.com")) {
+            throw new Error("SHEET_PRIVATE");
+          }
+
+          const rows = parseCSV(trimmed);
+          const parsed = rowsToSchedule(rows);
+          if (!parsed.length) {
+            throw new Error("EMPTY_OR_INVALID");
+          }
+
+          scheduleData = parsed;
+          const nowStr = new Date().toLocaleString([], {
+            day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"
+          });
+
+          try {
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(scheduleData));
+            localStorage.setItem(STORAGE_KEY_TIME, nowStr);
+          } catch (storageErr) {
+            // Ignore storage quota errors
+          }
+
+          updateStatusUI();
+          renderFilters();
+          renderTimeline();
+          showToast(`Schedule updated! (${scheduleData.length} entries)`, "success");
+        } catch (err) {
+          if (err.message === "SHEET_PRIVATE") {
+            showToast("Sheet access is restricted. Ensure Google Sheet is set to 'Anyone with the link — Viewer'.", "error", 7000);
+          } else if (err.message === "EMPTY_OR_INVALID") {
+            showToast("Could not read schedule rows. Check that the 'Schedule' tab has valid headers.", "error", 6000);
+          } else {
+            showToast("Could not connect to Google Sheets. Showing saved offline schedule.", "error", 6000);
+          }
+        } finally {
+          updateBtnEl.disabled = false;
+          updateBtnEl.classList.remove("loading");
+          updateBtnLabelEl.textContent = "Update Schedule";
+        }
+      }
+
+      function init() {
+        try {
+          const cached = localStorage.getItem(STORAGE_KEY_DATA);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              scheduleData = parsed;
+            }
+          }
+        } catch (e) {
+          // Fallback to built-in data
+        }
+
+        if (!scheduleData.length) {
+          scheduleData = DEFAULT_SCHEDULE;
+        }
+
+        updateStatusUI();
+        renderFilters();
+        renderTimeline();
+
+        updateBtnEl.addEventListener("click", syncFromSheet);
+        window.addEventListener("online", updateStatusUI);
+        window.addEventListener("offline", updateStatusUI);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
