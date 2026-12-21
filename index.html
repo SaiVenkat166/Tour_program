@@ -25,6 +25,8 @@
       --today-accent: #047857;
       --today-bg: #ecfdf5;
       --today-border: #a7f3d0;
+      --highlight-bg: #fef08a;
+      --highlight-text: #111827;
       --line: #d6d3d1;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
       --radius: 14px;
@@ -78,7 +80,7 @@
 
     .title-group h1 {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
       color: #111827;
       letter-spacing: -0.01em;
@@ -89,7 +91,7 @@
 
     .status-line {
       margin-top: 2px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
       display: flex;
       align-items: center;
@@ -117,6 +119,39 @@
       flex-shrink: 0;
     }
 
+    /* Search Icon Button */
+    .btn-icon-only {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #f3f4f6;
+      color: #374151;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-icon-only:active {
+      transform: scale(0.95);
+    }
+
+    .btn-icon-only.active {
+      background: #1f2937;
+      color: #ffffff;
+      border-color: #1f2937;
+    }
+
+    .btn-icon-only svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
     /* Language Toggle Pill */
     .lang-toggle {
       display: inline-flex;
@@ -135,7 +170,7 @@
       color: var(--muted);
       font-size: 0.75rem;
       font-weight: 700;
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 999px;
       cursor: pointer;
       line-height: 1.1;
@@ -152,14 +187,14 @@
       border: 1px solid var(--stay-accent);
       background: var(--stay-accent);
       color: #ffffff;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       white-space: nowrap;
       flex-shrink: 0;
       box-shadow: 0 1px 2px rgba(180, 83, 9, 0.2);
@@ -195,6 +230,85 @@
 
     @keyframes spin {
       to { transform: rotate(360deg); }
+    }
+
+    /* Expandable Search Bar */
+    .search-panel {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .search-panel.open {
+      display: block;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box-icon {
+      position: absolute;
+      left: 12px;
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 9px 38px 9px 36px;
+      border-radius: 11px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--stay-accent);
+      background: #ffffff;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      appearance: none;
+      border: none;
+      background: #e5e7eb;
+      color: #374151;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-meta {
+      margin-top: 6px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--stay-accent);
+      display: none;
+    }
+
+    .search-meta.visible {
+      display: block;
     }
 
     /* Month Filter Pills */
@@ -462,6 +576,13 @@
       margin-bottom: 0;
     }
 
+    mark {
+      background: var(--highlight-bg);
+      color: var(--highlight-text);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
     .empty-state {
       text-align: center;
       padding: 40px 20px;
@@ -491,6 +612,12 @@
           </div>
         </div>
         <div class="header-actions">
+          <button id="searchToggleBtn" class="btn-icon-only" type="button" aria-label="Search schedule" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+          </button>
           <div class="lang-toggle" role="group" aria-label="Language switch">
             <button id="btnLangEn" class="lang-btn active" type="button">EN</button>
             <button id="btnLangTe" class="lang-btn" type="button">తె</button>
@@ -502,6 +629,19 @@
           </button>
         </div>
       </div>
+
+      <div id="searchPanel" class="search-panel">
+        <div class="search-box">
+          <svg class="search-box-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <input id="searchInput" class="search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search place, train, satsang, exam..." aria-label="Search schedule" />
+          <button id="searchClearBtn" class="search-clear" type="button" aria-label="Clear search">✕</button>
+        </div>
+        <div id="searchMeta" class="search-meta"></div>
+      </div>
+
       <nav id="filterBar" class="filter-bar" aria-label="Filter by month"></nav>
     </div>
   </header>
@@ -537,6 +677,9 @@
           todayJump: "● Today",
           stay: "🏛 Stay",
           journey: "🚆 Journey",
+          searchPlaceholder: "Search place, train, satsang, exam...",
+          searchMatches: (n) => n === 1 ? "1 matching entry" : `${n} matching entries`,
+          searchEmpty: (q) => `No entries found for "${q}".`,
           synced: (t, n) => `Synced: ${t} • ${n} entries`,
           preloaded: (n) => `Pre-loaded • ${n} entries`,
           empty: "No schedule entries found for this filter.",
@@ -558,6 +701,9 @@
           todayJump: "● ఈరోజు",
           stay: "🏛 బస",
           journey: "🚆 ప్రయాణం",
+          searchPlaceholder: "ప్రాంతం, రైలు, సత్సంగం, పరీక్ష వెతకండి...",
+          searchMatches: (n) => `${n} అంశాలు కనిపించాయి`,
+          searchEmpty: (q) => `"${q}" కు వివరాలు ఏవీ కనిపించలేదు.`,
           synced: (t, n) => `సింక్: ${t} • ${n} అంశాలు`,
           preloaded: (n) => `ఆఫ్‌లైన్ డేటా • ${n} అంశాలు`,
           empty: "ఈ ఫిల్టర్‌కు వివరాలు లేవు.",
@@ -815,6 +961,8 @@
       let schedules = { en: [], te: [] };
       let currentLang = "en";
       let selectedMonth = "ALL";
+      let searchQuery = "";
+      let isSearchOpen = false;
       let toastTimer = null;
 
       const appEl = document.getElementById("app");
@@ -826,6 +974,11 @@
       const updateBtnLabelEl = document.getElementById("updateBtnLabel");
       const btnLangEn = document.getElementById("btnLangEn");
       const btnLangTe = document.getElementById("btnLangTe");
+      const searchToggleBtn = document.getElementById("searchToggleBtn");
+      const searchPanel = document.getElementById("searchPanel");
+      const searchInput = document.getElementById("searchInput");
+      const searchClearBtn = document.getElementById("searchClearBtn");
+      const searchMetaEl = document.getElementById("searchMeta");
       const footerNoteEl = document.getElementById("footerNote");
       const toastEl = document.getElementById("toast");
 
@@ -833,6 +986,11 @@
         const list = schedules[currentLang];
         if (list && list.length) return list;
         return schedules.en.length ? schedules.en : DEFAULT_SCHEDULE_EN;
+      }
+
+      function getOtherData() {
+        const other = currentLang === "en" ? schedules.te : schedules.en;
+        return Array.isArray(other) ? other : [];
       }
 
       function getTodayISO() {
@@ -866,6 +1024,54 @@
           .replace(/'/g, "&#39;");
       }
 
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function highlightText(rawText, query) {
+        const text = String(rawText || "");
+        const q = (query || "").trim();
+        if (!q) return escapeHtml(text);
+
+        const terms = q.split(/\s+/).filter(Boolean);
+        if (!terms.length) return escapeHtml(text);
+
+        const pattern = new RegExp(`(${terms.map(escapeRegex).join("|")})`, "gi");
+        const parts = text.split(pattern);
+        return parts
+          .map((part, idx) => idx % 2 === 1 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part))
+          .join("");
+      }
+
+      function itemSearchText(item) {
+        if (!item) return "";
+        return [
+          item.startDate,
+          item.endDate,
+          formatDateRange(item.startDate, item.endDate),
+          item.month,
+          item.type,
+          item.location,
+          item.train,
+          item.route,
+          item.timing,
+          item.events
+        ].join(" ").toLowerCase();
+      }
+
+      function matchesQuery(item, idx, query) {
+        const q = (query || "").trim().toLowerCase();
+        if (!q) return true;
+        const terms = q.split(/\s+/).filter(Boolean);
+        const primary = itemSearchText(item);
+        const otherList = getOtherData();
+        const paired = (otherList.length === getActiveData().length && otherList[idx])
+          ? itemSearchText(otherList[idx])
+          : "";
+        const combined = primary + " " + paired;
+        return terms.every(t => combined.includes(t));
+      }
+
       function showToast(message, type = "info", duration = 4500) {
         clearTimeout(toastTimer);
         toastEl.textContent = message;
@@ -882,6 +1088,7 @@
         document.documentElement.lang = currentLang;
         document.body.classList.toggle("lang-te", currentLang === "te");
         appTitleEl.textContent = dict.title;
+        searchInput.placeholder = dict.searchPlaceholder;
         if (!updateBtnEl.disabled) {
           updateBtnLabelEl.textContent = dict.update;
         }
@@ -1027,11 +1234,17 @@
         const jumpBtn = filterBarEl.querySelector('.pill[data-action="jump-today"]');
         if (jumpBtn) {
           jumpBtn.addEventListener("click", () => {
+            if (searchQuery) {
+              searchQuery = "";
+              searchInput.value = "";
+              searchClearBtn.classList.remove("visible");
+              searchMetaEl.classList.remove("visible");
+            }
             if (selectedMonth !== "ALL") {
               selectedMonth = "ALL";
-              renderFilters();
-              renderTimeline();
             }
+            renderFilters();
+            renderTimeline();
             const todayCard = document.querySelector(".card.is-today");
             if (todayCard) {
               const headerHeight = document.querySelector(".app-header").offsetHeight + 14;
@@ -1046,12 +1259,23 @@
         const dict = UI[currentLang];
         const data = getActiveData();
         const todayISO = getTodayISO();
-        const filtered = selectedMonth === "ALL"
-          ? data
-          : data.filter(item => item.month === selectedMonth);
+        const q = searchQuery.trim();
+
+        const filtered = data.filter((item, idx) => {
+          const monthOk = selectedMonth === "ALL" || item.month === selectedMonth;
+          if (!monthOk) return false;
+          return matchesQuery(item, idx, q);
+        });
+
+        if (q) {
+          searchMetaEl.textContent = dict.searchMatches(filtered.length);
+          searchMetaEl.classList.add("visible");
+        } else {
+          searchMetaEl.classList.remove("visible");
+        }
 
         if (!filtered.length) {
-          appEl.innerHTML = `<div class="empty-state">${escapeHtml(dict.empty)}</div>`;
+          appEl.innerHTML = `<div class="empty-state">${escapeHtml(q ? dict.searchEmpty(q) : dict.empty)}</div>`;
           return;
         }
 
@@ -1075,23 +1299,23 @@
           html += `
             <article class="card ${isJourney ? "journey" : "stay"} ${isToday ? "is-today" : ""}">
               <div class="card-meta">
-                <span class="date-badge">${escapeHtml(formatDateRange(item.startDate, item.endDate))}</span>
+                <span class="date-badge">${highlightText(formatDateRange(item.startDate, item.endDate), q)}</span>
                 <div class="badges-right">
                   ${isToday ? `<span class="today-badge">${escapeHtml(dict.today)}</span>` : ""}
                   <span class="type-badge ${isJourney ? "journey" : "stay"}">${isJourney ? dict.journey : dict.stay}</span>
                 </div>
               </div>
-              <h2 class="card-title">${escapeHtml(item.location)}</h2>
+              <h2 class="card-title">${highlightText(item.location, q)}</h2>
               ${isJourney && (item.train || item.route || item.timing) ? `
                 <div class="train-box">
-                  ${item.train ? `<div class="train-name">${escapeHtml(item.train)}</div>` : ""}
-                  ${item.route ? `<div class="train-row">${escapeHtml(item.route)}</div>` : ""}
-                  ${item.timing ? `<div class="train-time">🕒 ${escapeHtml(item.timing)}</div>` : ""}
+                  ${item.train ? `<div class="train-name">${highlightText(item.train, q)}</div>` : ""}
+                  ${item.route ? `<div class="train-row">${highlightText(item.route, q)}</div>` : ""}
+                  ${item.timing ? `<div class="train-time">🕒 ${highlightText(item.timing, q)}</div>` : ""}
                 </div>
               ` : ""}
               ${bullets.length ? `
                 <ul class="events-list">
-                  ${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}
+                  ${bullets.map(b => `<li>${highlightText(b, q)}</li>`).join("")}
                 </ul>
               ` : ""}
             </article>
@@ -1100,6 +1324,22 @@
 
         if (currentMonth !== null) html += `</div>`;
         appEl.innerHTML = html;
+      }
+
+      function toggleSearch(forceState) {
+        isSearchOpen = typeof forceState === "boolean" ? forceState : !isSearchOpen;
+        searchPanel.classList.toggle("open", isSearchOpen);
+        searchToggleBtn.classList.toggle("active", isSearchOpen);
+        searchToggleBtn.setAttribute("aria-expanded", String(isSearchOpen));
+
+        if (isSearchOpen) {
+          setTimeout(() => searchInput.focus(), 40);
+        } else if (searchQuery) {
+          searchQuery = "";
+          searchInput.value = "";
+          searchClearBtn.classList.remove("visible");
+          renderTimeline();
+        }
       }
 
       async function fetchTabCSV(tabName) {
@@ -1208,6 +1448,26 @@
         updateStatusUI();
         renderFilters();
         renderTimeline();
+
+        searchToggleBtn.addEventListener("click", () => toggleSearch());
+
+        searchInput.addEventListener("input", (e) => {
+          searchQuery = e.target.value;
+          searchClearBtn.classList.toggle("visible", searchQuery.length > 0);
+          if (searchQuery.trim() && selectedMonth !== "ALL") {
+            selectedMonth = "ALL";
+            renderFilters();
+          }
+          renderTimeline();
+        });
+
+        searchClearBtn.addEventListener("click", () => {
+          searchQuery = "";
+          searchInput.value = "";
+          searchClearBtn.classList.remove("visible");
+          renderTimeline();
+          searchInput.focus();
+        });
 
         btnLangEn.addEventListener("click", () => setLanguage("en"));
         btnLangTe.addEventListener("click", () => setLanguage("te"));
